@@ -5,6 +5,7 @@ on:
     schedule:
          - cron: "32 */6 * * *" # Every 6 hours
     workflow_dispatch:
+    push:
 
 jobs:
     update-readme:
