@@ -1,4 +1,4 @@
-use std::{collections::HashMap, str::Chars};
+use std::collections::HashMap;
 
 advent_of_code::solution!(2);
 
@@ -35,7 +35,7 @@ pub fn part_two(input: &str) -> Option<u64> {
 
     let mut sorted: Vec<char> = input.trim().chars().collect::<Vec<char>>();
     sorted.sort_by_key(|c| map.get(c));
-    println!("{:?}", sorted);
+//    println!("{:?}", sorted);
 
     part_one(sorted.into_iter().collect::<String>().as_str())
 }
