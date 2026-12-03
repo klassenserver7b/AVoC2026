@@ -8,18 +8,16 @@ pub fn part_one(input: &str) -> Option<u64> {
     let mut sum: u64 = 0;
     let mut ways: String = PATH.to_string().split_off(1);
 
-    for c in input.trim().chars(){
-
-        if ways.len() < PATH.len()*2 {
+    for c in input.trim().chars() {
+        if ways.len() < PATH.len() * 2 {
             ways += PATH;
         }
 
-//        println!("{ways}, {c}");
+        //        println!("{ways}, {c}");
         let dist = ways.find(c).unwrap() + 1;
-//        println!("{dist}");
+        //        println!("{dist}");
         sum += dist as u64;
         ways = ways.split_off(dist);
-
     }
     Some(sum)
 }
@@ -35,7 +33,7 @@ pub fn part_two(input: &str) -> Option<u64> {
 
     let mut sorted: Vec<char> = input.trim().chars().collect::<Vec<char>>();
     sorted.sort_by_key(|c| map.get(c));
-//    println!("{:?}", sorted);
+    //    println!("{:?}", sorted);
 
     part_one(sorted.into_iter().collect::<String>().as_str())
 }
@@ -52,7 +50,9 @@ mod tests {
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file_part("examples", DAY, 2));
+        let result = part_two(&advent_of_code::template::read_file_part(
+            "examples", DAY, 2,
+        ));
         assert_eq!(result, Some(32));
     }
 }
