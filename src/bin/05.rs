@@ -10,6 +10,7 @@ advent_of_code::solution!(5);
 
 #[derive(Debug)]
 enum ParseOpError {
+    #[allow(dead_code)]
     InvalidInt(ParseIntError),
     UnknownOp,
 }
