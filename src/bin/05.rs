@@ -36,20 +36,20 @@ impl Op {
         let mut s = s.trim().to_string();
 
         Ok(match self {
-            Op::Append(i) => {
+            Self::Append(i) => {
                 if s == "0" {
-                    s = s.replace("0", "")
+                    s = s.replace('0', "");
                 }
                 s.push_str(&i.to_string());
                 s
             }
-            Op::Mul(i) => (s.parse::<u64>().map_err(ParseOpError::from)? * i).to_string(),
-            Op::Div(i) => (s.parse::<u64>().map_err(ParseOpError::from)? / i).to_string(),
-            Op::Repl(i, j) => s.replace(&i.to_string(), &j.to_string()),
-            Op::Oct => {
+            Self::Mul(i) => (s.parse::<u64>().map_err(ParseOpError::from)? * i).to_string(),
+            Self::Div(i) => (s.parse::<u64>().map_err(ParseOpError::from)? / i).to_string(),
+            Self::Repl(i, j) => s.replace(&i.to_string(), &j.to_string()),
+            Self::Oct => {
                 format!("{:o}", s.parse::<u64>().map_err(ParseOpError::from)?)
             }
-            Op::Bksp => {
+            Self::Bksp => {
                 s.pop();
                 if s.is_empty() {
                     s = "0".to_string();
@@ -64,14 +64,14 @@ impl FromStr for Op {
     type Err = ParseOpError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let op = if s.contains('*') {
-            Op::Mul(
+            Self::Mul(
                 s.replace('*', "")
                     .trim()
                     .parse::<u64>()
                     .map_err(ParseOpError::from)?,
             )
         } else if s.contains('/') {
-            Op::Div(
+            Self::Div(
                 s.replace('/', "")
                     .trim()
                     .parse::<u64>()
@@ -83,18 +83,19 @@ impl FromStr for Op {
                 ls.parse::<u64>().map_err(ParseOpError::from)?,
                 rs.parse::<u64>().map_err(ParseOpError::from)?,
             );
-            Op::Repl(l, r)
+            Self::Repl(l, r)
         } else if s == "bksp" {
-            Op::Bksp
+            Self::Bksp
         } else if s == "oct" {
-            Op::Oct
+            Self::Oct
         } else {
-            Op::Append(s.trim().parse::<u64>().map_err(ParseOpError::from)?)
+            Self::Append(s.trim().parse::<u64>().map_err(ParseOpError::from)?)
         };
         Ok(op)
     }
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let op_list: Vec<Op> = input
         .split_whitespace()
@@ -123,6 +124,7 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(possible.iter().sum())
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<u64> {
     let ops: Vec<Op> = input
         .split_whitespace()

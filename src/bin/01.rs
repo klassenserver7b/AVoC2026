@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 advent_of_code::solution!(1);
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let numbers = input
         .lines()
@@ -19,6 +20,7 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(entries[0..3].iter().copied().map(|(a, _)| a).product())
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<u64> {
     let numbers = input
         .lines()

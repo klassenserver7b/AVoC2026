@@ -37,8 +37,9 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(sum as u64)
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<u64> {
-    let line = input.replace("\n", "");
+    let line = input.replace('\n', "");
     //    println!("{}",line);
     part_one(&line)
 }

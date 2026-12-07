@@ -18,6 +18,7 @@ fn parse_input(input: &str) -> (usize, Vec<bool>) {
     (n, map)
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let (n, map) = parse_input(input);
     let mut sum = 0;
@@ -42,6 +43,7 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(sum)
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<u64> {
     let (n, map) = parse_input(input);
     let mut sum = 0;

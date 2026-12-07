@@ -4,6 +4,7 @@ use petgraph::{graph::UnGraph, matrix_graph::NodeIndex};
 
 advent_of_code::solution!(6);
 
+#[must_use]
 pub fn parse_to_square_vec(input: &str) -> (UnGraph<u32, ()>, Vec<NodeIndex<u32>>, u32) {
     let edges: Vec<(u32, u32)> = input
         .lines()
@@ -67,6 +68,7 @@ pub fn parse_to_square_vec(input: &str) -> (UnGraph<u32, ()>, Vec<NodeIndex<u32>
     (g, visited_nodes, row_size as u32)
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let (_, square, size) = parse_to_square_vec(input);
     Some(
@@ -77,6 +79,7 @@ pub fn part_one(input: &str) -> Option<u64> {
     )
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<String> {
     let (_, square, size) = parse_to_square_vec(input);
     let mut local: [Point2<f64>; 3] = [Point2::default(); 3];

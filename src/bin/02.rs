@@ -4,6 +4,7 @@ advent_of_code::solution!(2);
 
 const PATH: &str = "roygbv";
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let mut sum: u64 = 0;
     let mut ways: String = PATH.to_string().split_off(1);
@@ -22,6 +23,7 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(sum)
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<u64> {
     let mut map: HashMap<char, i32> = HashMap::new();
     map.insert('r', 0);
