@@ -1,5 +1,3 @@
-use itertools::Itertools;
-
 advent_of_code::solution!(8);
 
 fn parse_input(input: &str) -> (String, usize, usize) {
@@ -27,21 +25,25 @@ fn parse_input(input: &str) -> (String, usize, usize) {
     (seed, start, len)
 }
 
-fn char_at(seed: &str, mut p: i64) -> char {
-    let l = seed.len() as i64;
+fn char_at(seed: &str, mut pos: i64) -> char {
+    let len = seed.len() as i64;
 
-    while p >= l {
-        let d = p - l;
-        let n = (1 + i64::isqrt(8 * d + 1)) / 2;
-        let k = d - n * (n - 1) / 2;
-        p = 2 * n - 2 - k;
+    while pos >= len {
+        let delta = pos - len;
+        let segment = (1 + i64::isqrt(8 * delta + 1)) / 2;
+        let offset = delta - segment * (segment - 1) / 2;
+        pos = 2 * segment - 2 - offset;
     }
-    seed.chars().nth(p as usize).unwrap()
+    seed.chars().nth(pos as usize).unwrap()
 }
 
 pub fn part_one(input: &str) -> Option<String> {
     let (seed, start, len) = parse_input(input);
 
+    let ret = ((start-1)..(start + len-1)).map(|p| char_at(&seed, p as i64)).collect::<String>();
+    Some(ret)
+
+    /* trivial
     let mut collector = seed.bytes().collect_vec();
     let mut i = 1;
 
@@ -54,6 +56,7 @@ pub fn part_one(input: &str) -> Option<String> {
     }
     //println!("{:?}", collector);
     Some(String::from_utf8_lossy(&collector[(start - 1)..(start + len - 1)]).to_string())
+    */
 }
 
 pub fn part_two(input: &str) -> Option<String> {
