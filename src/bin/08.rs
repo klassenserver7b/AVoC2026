@@ -37,6 +37,7 @@ fn char_at(seed: &str, mut pos: i64) -> char {
     seed.chars().nth(pos as usize).unwrap()
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<String> {
     let (seed, start, len) = parse_input(input);
 
@@ -59,6 +60,7 @@ pub fn part_one(input: &str) -> Option<String> {
     */
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<String> {
     let (seed, start, len) = parse_input(input);
     let start = start + 100000000000000;

@@ -104,6 +104,7 @@ fn build_map(input: &str) -> HashMap<String, Position> {
     map
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<String> {
     let map = build_map(input);
 
@@ -180,7 +181,7 @@ fn part_two(input: &str) -> Option<String> {
         };
         a.swap(r, p);
         let inv = 1.0 / a[r][c];
-        for v in a[r].iter_mut() {
+        for v in &mut a[r] {
             *v *= inv;
         }
         let pr = a[r].clone();

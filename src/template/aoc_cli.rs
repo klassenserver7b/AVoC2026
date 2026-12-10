@@ -16,9 +16,9 @@ pub enum AocCommandError {
 impl Display for AocCommandError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            AocCommandError::CommandNotFound => write!(f, "aoc-cli is not present in environment."),
-            AocCommandError::CommandNotCallable => write!(f, "aoc-cli could not be called."),
-            AocCommandError::BadExitStatus(_) => {
+            Self::CommandNotFound => write!(f, "aoc-cli is not present in environment."),
+            Self::CommandNotCallable => write!(f, "aoc-cli could not be called."),
+            Self::BadExitStatus(_) => {
                 write!(f, "aoc-cli exited with a non-zero status.")
             }
         }
@@ -58,17 +58,17 @@ pub fn download(day: Day) -> Result<Output, AocCommandError> {
         &[
             "--overwrite".into(),
             "--input-file".into(),
-            input_path.to_string(),
+            input_path.clone(),
             "--puzzle-file".into(),
-            puzzle_path.to_string(),
+            puzzle_path.clone(),
         ],
         day,
     );
 
     let output = call_aoc_cli(&args)?;
     println!("---");
-    println!("🎄 Successfully wrote input to \"{}\".", input_path);
-    println!("🎄 Successfully wrote puzzle to \"{}\".", puzzle_path);
+    println!("🎄 Successfully wrote input to \"{input_path}\".");
+    println!("🎄 Successfully wrote puzzle to \"{puzzle_path}\".");
     Ok(output)
 }
 

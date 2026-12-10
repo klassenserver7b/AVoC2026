@@ -58,6 +58,7 @@ impl Day {
 
     /// Creates a [`Day`] from the provided value if it's in the valid range,
     /// returns [`None`] otherwise.
+    #[must_use]
     pub const fn new(day: u8) -> Option<Self> {
         if day == 0 || day > Self::LAST.0 {
             return None;
@@ -66,13 +67,15 @@ impl Day {
     }
 
     /// Converts the [`Day`] into an [`u8`].
-    pub fn as_u8(self) -> u8 {
+    #[must_use]
+    pub const fn as_u8(self) -> u8 {
         self.0
     }
 
     /// Returns whether the current day has a part two.
     ///
     /// The last day of each Advent Of Code event don't have a part two.
+    #[must_use]
     pub fn has_part_two(self) -> bool {
         self != Self::LAST
     }
@@ -154,6 +157,7 @@ impl Display for DayFromStrError {
 /* -------------------------------------------------------------------------- */
 
 /// An iterator that yields every day of advent from the 1st to the 12th (or 25th before 2025).
+#[must_use]
 pub fn all_days() -> AllDays {
     AllDays::new()
 }
@@ -165,7 +169,8 @@ pub struct AllDays {
 
 impl AllDays {
     #[allow(clippy::new_without_default)]
-    pub fn new() -> Self {
+    #[must_use]
+    pub const fn new() -> Self {
         Self { current: 1 }
     }
 }

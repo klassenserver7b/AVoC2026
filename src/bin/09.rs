@@ -12,25 +12,25 @@ enum Direction {
     Left = 0b0001,
 }
 impl Direction {
-    pub fn top(&self) -> bool {
+    pub const fn top(&self) -> bool {
         *self as u8 >> 3 & 1 != 0
     }
-    pub fn right(&self) -> bool {
+    pub const fn right(&self) -> bool {
         *self as u8 >> 2 & 1 != 0
     }
-    pub fn down(&self) -> bool {
+    pub const fn down(&self) -> bool {
         *self as u8 >> 1 & 1 != 0
     }
-    pub fn left(&self) -> bool {
+    pub const fn left(&self) -> bool {
         *self as u8 & 1 != 0
     }
 
-    pub fn opposite(&self) -> Direction {
+    pub const fn opposite(&self) -> Self {
         match self {
-            Direction::Top => Direction::Down,
-            Direction::Down => Direction::Top,
-            Direction::Left => Direction::Right,
-            Direction::Right => Direction::Left,
+            Self::Top => Self::Down,
+            Self::Down => Self::Top,
+            Self::Left => Self::Right,
+            Self::Right => Self::Left,
         }
     }
 }
@@ -50,28 +50,28 @@ enum Pos {
 }
 
 impl Pos {
-    pub fn top(&self) -> bool {
+    pub const fn top(&self) -> bool {
         *self as u8 >> 3 & 1 != 0
     }
-    pub fn right(&self) -> bool {
+    pub const fn right(&self) -> bool {
         *self as u8 >> 2 & 1 != 0
     }
-    pub fn down(&self) -> bool {
+    pub const fn down(&self) -> bool {
         *self as u8 >> 1 & 1 != 0
     }
-    pub fn left(&self) -> bool {
+    pub const fn left(&self) -> bool {
         *self as u8 & 1 != 0
     }
 
-    pub fn to_millis(self) -> u64 {
+    pub const fn to_millis(self) -> u64 {
         match self {
-            Pos::Vertical => 2,
-            Pos::Horizontal => 3,
-            Pos::DR => 5,
-            Pos::DL => 7,
-            Pos::UR => 11,
-            Pos::UL => 13,
-            Pos::Blocked | Pos::Damaged => 0,
+            Self::Vertical => 2,
+            Self::Horizontal => 3,
+            Self::DR => 5,
+            Self::DL => 7,
+            Self::UR => 11,
+            Self::UL => 13,
+            Self::Blocked | Self::Damaged => 0,
         }
     }
 }
@@ -79,21 +79,21 @@ impl Pos {
 impl From<char> for Pos {
     fn from(value: char) -> Self {
         match value {
-            '#' => Pos::Blocked,
-            '.' => Pos::Damaged,
-            '|' => Pos::Vertical,
-            '-' => Pos::Horizontal,
-            'F' => Pos::DR,
-            '7' => Pos::DL,
-            'L' => Pos::UR,
-            'J' => Pos::UL,
+            '#' => Self::Blocked,
+            '.' => Self::Damaged,
+            '|' => Self::Vertical,
+            '-' => Self::Horizontal,
+            'F' => Self::DR,
+            '7' => Self::DL,
+            'L' => Self::UR,
+            'J' => Self::UL,
             _ => panic!("HELP!"),
         }
     }
 }
 
 impl From<Pos> for char {
-    fn from(value: Pos) -> char {
+    fn from(value: Pos) -> Self {
         match value{
             Pos::Blocked => '#',
             Pos::Damaged => '.',
@@ -167,7 +167,7 @@ fn complete_pcb(len: usize, states: &mut [Pos]) {
             for j in 0..len {
                 if states[i * len + j] == Pos::Damaged {
                     let possibilities = find_viable_connections(i, j, len, states);
-                    assert!(!possibilities.is_empty());
+                    assert_ne!(possibilities, [] as [Pos; 0]);
                     if possibilities.len() == 1 {
                         states[i * len + j] = possibilities[0];
                         continue 'knecht;
@@ -199,8 +199,8 @@ fn contains_loop(
         states,
         anchor_pos,
         (
-            anchor_pos.0 - start_dir.top() as usize + start_dir.down() as usize,
-            anchor_pos.1 - start_dir.left() as usize + start_dir.right() as usize,
+            anchor_pos.0 - usize::from(start_dir.top()) + usize::from(start_dir.down()),
+            anchor_pos.1 - usize::from(start_dir.left()) + usize::from(start_dir.right()),
         ),
         start_dir.opposite(),
         len * len - blocked_count - 1,
@@ -236,8 +236,8 @@ fn trace_loop(
         states,
         anchor_pos,
         (
-            current_pos.0 - next_dir.top() as usize + next_dir.down() as usize,
-            current_pos.1 - next_dir.left() as usize + next_dir.right() as usize,
+            current_pos.0 - usize::from(next_dir.top()) + usize::from(next_dir.down()),
+            current_pos.1 - usize::from(next_dir.left()) + usize::from(next_dir.right()),
         ),
         next_dir.opposite(),
         remaining_steps - 1,
@@ -260,9 +260,8 @@ fn brute_force_pcb(len: usize, mut states: Vec<Pos>, blocked_count: usize) -> Op
                             return None;
                         }
                         continue 'knecht;
-                    } else {
-                        open_pos = Some((i, j, possibilities));
                     }
+                    open_pos = Some((i, j, possibilities));
                 }
             }
         }
@@ -306,17 +305,19 @@ fn print_state(len: usize, states: &[Pos]) {
         .chunks(len)
         .map(|c| c.iter().collect::<String>())
     {
-        println!("{}", line);
+        println!("{line}");
     }
     println!();
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let (len, mut states) = parse_input(input);
     complete_pcb(len, &mut states);
     Some(production_costs(len, &states))
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<u64> {
     let (len, mut states) = parse_input(input);
 
