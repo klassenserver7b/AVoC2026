@@ -1,4 +1,4 @@
-use std::{str::FromStr};
+use std::str::FromStr;
 
 use itertools::Itertools;
 use regex::regex;
@@ -9,10 +9,11 @@ advent_of_code::solution!(11);
 pub enum Op {
     AccAdd(i64),
     SubAcc(i64),
-    Condition(Box<Op>, Comp),
+    Condition(Box<Self>, Comp),
 }
 
 impl Op {
+    #[must_use]
     pub fn apply(&self, acc: i64) -> i64 {
         match self {
             Self::AccAdd(d) => acc + d,
@@ -27,21 +28,22 @@ impl Op {
         }
     }
 
+    #[must_use]
     pub fn apply_reversed(&self, accs: &[(i64, i64)]) -> Vec<(i64, i64)> {
         match self {
             Self::AccAdd(d) => accs
                 .iter()
-                .cloned()
+                .copied()
                 .map(|acc| (acc.0 - d, acc.1 - d))
                 .collect_vec(),
             Self::SubAcc(d) => accs
                 .iter()
-                .cloned()
+                .copied()
                 .map(|acc| (d - acc.1, d - acc.0))
                 .collect_vec(),
             Self::Condition(op, comp) => {
                 let mut out = Vec::new();
-                for &(lo, hi) in accs.iter() {
+                for &(lo, hi) in accs {
                     let skipped = match comp {
                         Comp::Lesser(d) => (lo.max(*d), hi),
                         Comp::Greater(d) => (lo, hi.min(*d)),
@@ -74,29 +76,30 @@ impl FromStr for Op {
         let rsub = regex!(r"(-?\d+)\s-\sacc");
 
         let op = if let Some(c) = radd.captures(s) {
-            Op::AccAdd(c[1].parse::<i64>().map_err(|e| e.to_string())?)
+            Self::AccAdd(c[1].parse::<i64>().map_err(|e| e.to_string())?)
         } else if let Some(c) = rsub.captures(s) {
-            Op::SubAcc(c[1].parse::<i64>().map_err(|e| e.to_string())?)
+            Self::SubAcc(c[1].parse::<i64>().map_err(|e| e.to_string())?)
         } else {
             println!("{s}");
             panic!("Invalid Operation");
         };
         if let Ok(comp) = Comp::from_str(s) {
-            Ok(Op::Condition(Box::new(op), comp))
+            Ok(Self::Condition(Box::new(op), comp))
         } else {
             Ok(op)
         }
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd)]
 pub enum Comp {
     Greater(i64),
     Lesser(i64),
 }
 
 impl Comp {
-    pub fn fulfills(&self, test: i64) -> bool {
+    #[must_use]
+    pub const fn fulfills(&self, test: i64) -> bool {
         match self {
             Self::Greater(d) => test > *d,
             Self::Lesser(d) => test < *d,
@@ -111,9 +114,9 @@ impl FromStr for Comp {
         if let Some(c) = rif.captures(s) {
             let num = c[2].parse::<i64>().map_err(|e| e.to_string())?;
             if c[1].trim() == "<" {
-                Ok(Comp::Lesser(num))
+                Ok(Self::Lesser(num))
             } else {
-                Ok(Comp::Greater(num))
+                Ok(Self::Greater(num))
             }
         } else {
             Err("No Condition found".to_owned())
@@ -123,7 +126,7 @@ impl FromStr for Comp {
 
 fn merge(accs: &[(i64, i64)]) -> Vec<(i64, i64)> {
     let mut merged: Vec<(i64, i64)> = Vec::with_capacity(accs.len());
-    for &(lo, hi) in accs.iter() {
+    for &(lo, hi) in accs {
         match merged.last_mut() {
             Some(last) if lo <= last.1 + 1 => last.1 = last.1.max(hi),
             _ => merged.push((lo, hi)),
@@ -138,6 +141,7 @@ fn parse_input(s: &str) -> Vec<Op> {
         .collect_vec()
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let ops = parse_input(input);
     let mut acc = 2026;
@@ -147,6 +151,7 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(acc as u64)
 }
 
+#[must_use]
 pub fn part_two(input: &str) -> Option<u64> {
     let mut ops = parse_input(input);
     ops.reverse();

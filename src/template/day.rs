@@ -158,7 +158,7 @@ impl Display for DayFromStrError {
 
 /// An iterator that yields every day of advent from the 1st to the 12th (or 25th before 2025).
 #[must_use]
-pub fn all_days() -> AllDays {
+pub const fn all_days() -> AllDays {
     AllDays::new()
 }
 
