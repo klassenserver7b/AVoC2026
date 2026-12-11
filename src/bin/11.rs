@@ -1,4 +1,4 @@
-use std::str::FromStr;
+use std::{str::FromStr};
 
 use itertools::Itertools;
 use regex::regex;
@@ -23,6 +23,45 @@ impl Op {
                 } else {
                     acc
                 }
+            }
+        }
+    }
+
+    pub fn apply_reversed(&self, accs: &[(i64, i64)]) -> Vec<(i64, i64)> {
+        match self {
+            Self::AccAdd(d) => accs
+                .iter()
+                .cloned()
+                .map(|acc| (acc.0 - d, acc.1 - d))
+                .collect_vec(),
+            Self::SubAcc(d) => accs
+                .iter()
+                .cloned()
+                .map(|acc| (d - acc.1, d - acc.0))
+                .collect_vec(),
+            Self::Condition(op, comp) => {
+                let mut out = Vec::new();
+                for &(lo, hi) in accs.iter() {
+                    let skipped = match comp {
+                        Comp::Lesser(d) => (lo.max(*d), hi),
+                        Comp::Greater(d) => (lo, hi.min(*d)),
+                    };
+                    if skipped.0 <= skipped.1 {
+                        out.push(skipped);
+                    }
+
+                    let mut tmp = vec![(lo, hi)];
+                    tmp = op.apply_reversed(&tmp);
+                    let (plo, phi) = tmp[0];
+                    let applied = match comp {
+                        Comp::Lesser(d) => (plo, phi.min(d - 1)),
+                        Comp::Greater(d) => (plo.max(d + 1), phi),
+                    };
+                    if applied.0 <= applied.1 {
+                        out.push(applied);
+                    }
+                }
+                out
             }
         }
     }
@@ -82,8 +121,21 @@ impl FromStr for Comp {
     }
 }
 
+fn merge(accs: &[(i64, i64)]) -> Vec<(i64, i64)> {
+    let mut merged: Vec<(i64, i64)> = Vec::with_capacity(accs.len());
+    for &(lo, hi) in accs.iter() {
+        match merged.last_mut() {
+            Some(last) if lo <= last.1 + 1 => last.1 = last.1.max(hi),
+            _ => merged.push((lo, hi)),
+        }
+    }
+    merged
+}
+
 fn parse_input(s: &str) -> Vec<Op> {
-    s.lines().map(|l| Op::from_str(l.strip_prefix("acc = ").unwrap()).unwrap()).collect_vec()
+    s.lines()
+        .map(|l| Op::from_str(l.strip_prefix("acc = ").unwrap()).unwrap())
+        .collect_vec()
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
@@ -96,7 +148,16 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let mut ops = parse_input(input);
+    ops.reverse();
+    let mut accs = vec![(2026, 2026)];
+
+    for op in ops {
+        accs = op.apply_reversed(&accs);
+        accs.sort_unstable_by_key(|(l, _)| *l);
+        accs = merge(&accs);
+    }
+    Some(accs.iter().map(|(l, h)| h - l + 1).sum::<i64>() as u64)
 }
 
 #[cfg(test)]
@@ -112,6 +173,6 @@ mod tests {
     #[test]
     fn test_part_two() {
         let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        assert_eq!(result, Some(40));
     }
 }
