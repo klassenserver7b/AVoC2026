@@ -64,7 +64,7 @@ impl FromStr for Room {
 }
 
 impl Room {
-    fn entry_cells(&self) -> [usize; 4] {
+    const fn entry_cells(&self) -> [usize; 4] {
         let middle = self.size / 2;
         let last = self.size - 1;
         [
@@ -125,7 +125,7 @@ impl From<Pos> for char {
     }
 }
 
-fn side_node(row: usize, col: usize, side: usize, size: usize) -> usize {
+const fn side_node(row: usize, col: usize, side: usize, size: usize) -> usize {
     (row * size + col) * 4 + side
 }
 
@@ -207,9 +207,8 @@ where
         }
         for (next, step_cost) in neighbors(node) {
             let next_cost = cost + step_cost;
-            if !cheapest_known
-                .get(&next)
-                .is_some_and(|&known| known <= next_cost)
+            if cheapest_known
+                .get(&next).is_none_or(|&known| known > next_cost)
             {
                 cheapest_known.insert(next, next_cost);
                 queue.push(Reverse((next_cost, next)));
@@ -238,6 +237,7 @@ fn parse_input(input: &str) -> HashMap<char, Room> {
         .collect::<HashMap<char, Room>>()
 }
 
+#[must_use]
 pub fn part_one(input: &str) -> Option<u64> {
     let rooms = parse_input(input);
     for mut r in rooms {
@@ -259,7 +259,7 @@ pub fn part_one(input: &str) -> Option<u64> {
             .unwrap()
             .connections
             .into_iter()
-            .find(|c| c.is_some())
+            .find(Option::is_some)
             .unwrap()
             .unwrap() as u64,
     )
