@@ -36,9 +36,9 @@ struct Room {
 impl FromStr for Room {
     type Err = String;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let (r_rec, r_mun) = s
-            .split_once("\n\n")
-            .ok_or("String should be 2 representations separated by 2 newlines".to_owned())?;
+        let (r_rec, r_mun) = s.split_once("\n\n").ok_or_else(|| {
+            "String should be 2 representations separated by 2 newlines".to_owned()
+        })?;
         let size = r_rec.lines().count();
 
         //println!("size: {}\nr1:\n{}\nr2:\n{}", size, r_rec, r_mun);
@@ -46,13 +46,8 @@ impl FromStr for Room {
         let m_rec = r_rec.chars().filter(|c| !c.is_whitespace()).collect_vec();
         let m_mun = r_mun
             .chars()
-            .filter_map(|c| {
-                if c.is_whitespace() {
-                    None
-                } else {
-                    Some(Pos::try_from(c).ok()?)
-                }
-            })
+            .filter(|c| !c.is_whitespace())
+            .filter_map(|c| Pos::try_from(c).ok())
             .collect_vec();
         Ok(Self {
             size,
@@ -208,7 +203,8 @@ where
         for (next, step_cost) in neighbors(node) {
             let next_cost = cost + step_cost;
             if cheapest_known
-                .get(&next).is_none_or(|&known| known > next_cost)
+                .get(&next)
+                .is_none_or(|&known| known > next_cost)
             {
                 cheapest_known.insert(next, next_cost);
                 queue.push(Reverse((next_cost, next)));
